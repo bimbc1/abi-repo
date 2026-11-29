@@ -431,7 +431,7 @@ Resources:
       Dimensions:
         - Name: QueueName
           Value: !ImportValue
-            Fn::Sub: project-hie-analytics-metadata-processing-queue-${Env}
+            Fn::Sub: project-hie-analytics-database-processor-queue-name-${Env}
       Statistic: Maximum
       Period: 300
       EvaluationPeriods: 1
