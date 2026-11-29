@@ -254,7 +254,10 @@ def get_conn():
     except Exception as e:
         _conn_failed_this_invocation = True
         put_metric("DBConnectionFailure")
-        put_dashboard_metric("DatabaseConnectionFailures")
+        put_dashboard_metric("DatabaseConnectionFailures", dimensions=[
+            {"Name": "FunctionName", "Value": FUNCTION_NAME},
+            {"Name": "FailureType", "Value": "DatabaseConnectionFailure"},
+        ])
         logger.error("DB connection failed after all retries: %s", str(e))
         raise DatabaseConnectionError("Failed to connect to PostgreSQL after all retries") from e
 
