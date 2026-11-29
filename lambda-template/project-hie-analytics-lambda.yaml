@@ -142,9 +142,9 @@ Resources:
           RECOVERY_SNS_TOPIC_ARN: !ImportValue
             Fn::Sub: project-hie-analytics-partner-recovery-alerts-sns-topic-arn-${Env}
           SNS_SUBJECT_TEMPLATE: "Notification of $PARTNER_NAME File Delivery Resumption in the $ENVIRONMENT Environment"
-          RESUMED_MESSAGE_TEMPLATE: |
-            {partner_name} file delivery has resumed and files are being received successfully
-          WARNING_INFO: "WARNING This message is delivered via a shared distribution list. Do not click any links in this email, including unsubscribe links. Any interaction may unsubscribe all recipients and disrupt alerting."
+          RESUMED_MESSAGE_TEMPLATE: |-
+            {partner_name} file delivery has resumed and files are being received successfully.
+          WARNING_INFO: "WARNING!! This message is delivered via a shared distribution list. Do not click any links in this email, including unsubscribe links. Any interaction may unsubscribe all recipients and disrupt alerting."
           ALERT_COOLDOWN_SECONDS: "3600"
           FAILURE_MESSAGE_TYPE: |-
             Manifest metadata processing has failed due to a {failure_type}.
