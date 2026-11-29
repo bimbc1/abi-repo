@@ -34,7 +34,7 @@ os.environ.setdefault("DB_HOST", "db.example")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location(
-    "process_manifest_metadata", os.path.join(HERE, "process-manifest-metadata.py")
+    "process_manifest_metadata", os.path.join(HERE, "process_manifest_metadata.py")
 )
 pmm = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pmm)
