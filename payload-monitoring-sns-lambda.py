@@ -178,7 +178,7 @@ def put_crud_failure_metrics(failure_type, partner_id):
 def put_partner_breach_metrics(partner_id, partner_name, in_breach):
     dimensions = [
         {"Name": "PartnerId", "Value": str(partner_id)},
-        {"Name": "PartnerName", "Value": str(partner_name)},
+        {"Name": "PartnerName", "Value": str(partner_name).replace(" ", "_")},
     ]
     put_dashboard_metric("PartnerNotInBreach", 0 if in_breach else 1,
                          dimensions=dimensions, namespace="HIE/PartnerMonitoring")
