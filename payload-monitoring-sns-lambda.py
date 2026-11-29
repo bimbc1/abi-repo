@@ -26,6 +26,8 @@ WARNING_INFO = os.environ["WARNING_INFO"]
 EMAIL_RESEND_INTERVAL_SECONDS = int(
     os.environ["EMAIL_RESEND_INTERVAL_SECONDS"]
 )
+# ---- DASHBOARD METRICS ----
+FUNCTION_NAME = os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "unknown")
 
 # AWS clients
 sm = boto3.client("secretsmanager", region_name="us-gov-west-1")
@@ -135,10 +137,6 @@ def publish_partner_metric(partner_name, metric_name, value):
             }
         ]
     )
-
-
-# ---- DASHBOARD METRICS ----
-FUNCTION_NAME = os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "unknown")
 
 
 def put_dashboard_metric(metric_name, value=1, dimensions=None,
