@@ -1,6 +1,8 @@
-"""Unit tests for the Transfer Family user lookup in process_manifest_metadata.py
-(is_close_line_for_path, transfer_user_from_text_line, transfer_user_from_stream,
-find_transfer_family_user). Covers both Transfer Family log formats (JSON and text).
+"""Unit tests for process_manifest_metadata.py:
+  * Transfer Family user lookup (is_close_line_for_path, transfer_user_from_text_line,
+    transfer_user_from_stream, find_transfer_family_user), both log formats (JSON and text).
+  * Batch type and direction: classify_batch_type (3 files x 2 batch types),
+    batch_type_label, and the "direction" in the patient report SQS message.
 
 No AWS access is needed: boto3, psycopg2 and retry_utils are replaced with fakes.
 Run from the folder that contains process_manifest_metadata.py:
@@ -192,6 +194,66 @@ class FindTransferFamilyUserTests(unittest.TestCase):
             {"logStreamName": STREAM, "message": json_line("CLOSE", "/other-bucket/" + KEY)},
         ]}
         self.assertIsNone(pmm.find_transfer_family_user(BUCKET, KEY))
+
+
+class ClassifyBatchTypeTests(unittest.TestCase):
+    """3 files (manifest, report, zip) x 2 batch types (Received, Disclosure)."""
+    CASES = [
+        # (file name,                         expected batch type)
+        ("BATCH01_inbound_Manifest.txt",        "RECEIVED"),
+        ("BATCH01_outbound_Manifest.txt",       "DISCLOSURE"),
+        ("BATCH01_Received_Report.txt",         "RECEIVED"),
+        ("BATCH01_Disclosure_Report.txt",       "DISCLOSURE"),
+        ("BATCH01_Received_CCDA.zip",           "RECEIVED"),
+        ("BATCH01_Disclosure_CCDA.zip",         "DISCLOSURE"),
+    ]
+
+    def test_file_and_batch_type_combinations(self):
+        for filename, expected in self.CASES:
+            with self.subTest(filename=filename):
+                self.assertEqual(pmm.classify_batch_type(filename), expected)
+
+    def test_file_without_type_marker_returns_none(self):
+        for filename in ("BATCH01_Manifest.txt", "BATCH01_Report.txt", "BATCH01_CCDA.zip"):
+            with self.subTest(filename=filename):
+                self.assertIsNone(pmm.classify_batch_type(filename))
+
+    def test_non_target_file_returns_none(self):
+        self.assertIsNone(pmm.classify_batch_type("BATCH01_Received_notes.pdf"))
+
+
+class BatchTypeLabelTests(unittest.TestCase):
+    def test_labels(self):
+        for batch_type, expected in (("RECEIVED", "INBOUND_RECEIVED"),
+                                     ("DISCLOSURE", "OUTBOUND_DISCLOSURE")):
+            with self.subTest(batch_type=batch_type):
+                self.assertEqual(pmm.batch_type_label(batch_type), expected)
+
+
+class ReportMessageDirectionTests(unittest.TestCase):
+    """The patient report SQS message carries the direction the Database Processor saves
+    into patient_details.direction."""
+    CASES = [
+        # (batch type,  report file,                       expected direction)
+        ("RECEIVED",   "BATCH01_Received_Report.txt",      "inbound"),
+        ("DISCLOSURE", "BATCH01_Disclosure_Report.txt",    "outbound"),
+    ]
+
+    def test_direction_and_report_type_per_batch_type(self):
+        for batch_type, report_file, expected in self.CASES:
+            with self.subTest(batch_type=batch_type), \
+                    mock.patch.object(pmm, "count_report_rows", return_value=0), \
+                    mock.patch.object(pmm, "extract_received_report_rows", return_value=[]), \
+                    mock.patch.object(pmm, "extract_disclosure_report_rows", return_value=[]):
+                message = pmm.build_patient_report_metadata_message(
+                    BUCKET, report_file, "BATCH01", batch_type,
+                    manifest_meta={"key": "BATCH01_Manifest.txt"},
+                    report_meta={"key": report_file, "size_bytes": 10},
+                    manifest_expected_counts={"REPORT": 0},
+                    partner_context={"partner_id": "p1"},
+                )
+                self.assertEqual(message["direction"], expected)
+                self.assertEqual(message["report_type"], batch_type)
 
 
 if __name__ == "__main__":
