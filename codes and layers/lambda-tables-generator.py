@@ -130,6 +130,22 @@ def get_conn():
         # ---IF CONNECTION FAILS, LOG TO CLOUDWATCH AND RAISE EXCEPTION---
     except Exception as e:
         logger.exception("Database connection failure")
+        # ---FAILED DATABASE CONNECTION METRIC (dashboard "Failed Database Connections" gauge + alarm)---
+        try:
+            cloudwatch.put_metric_data(
+                Namespace=METRIC_NAMESPACE,
+                MetricData=[{
+                    "MetricName": "RetryEvents",
+                    "Value": 1,
+                    "Unit": "Count",
+                    "Dimensions": [
+                        {"Name": "FunctionName", "Value": FUNCTION_NAME},
+                        {"Name": "FailureType", "Value": "DatabaseConnectionFailure"},
+                    ],
+                }],
+            )
+        except Exception as metric_error:
+            logger.error("Failed to publish RetryEvents metric: %s", metric_error)
         raise
     # ---CREATING TABLES---
 def ensure_tables(cur):
