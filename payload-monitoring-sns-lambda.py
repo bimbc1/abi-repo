@@ -211,7 +211,7 @@ def track_crud(operation):
 
 
 # Errors that count as a failed database step (CRUDFailureEvents) when they happen
-# during a tracked Read / Update / Commit:
+# during a tracked Read / Update :
 #   * pg8000.Error          - all pg8000 errors, incl. DatabaseError and InterfaceError
 #   * pg8000.InterfaceError - listed explicitly for clarity (it is a pg8000.Error)
 #   * OSError               - network / socket errors raised by a query, incl.
@@ -220,8 +220,7 @@ CRUD_ERROR_TYPES = (pg8000.Error, pg8000.InterfaceError, OSError)
 
 
 def commit_tracked(conn):
-    """Commit as its own tracked step, so a commit error is reported as "Commit"."""
-    track_crud("Commit")
+    track_crud("Update")
     conn.commit()
     track_crud(None)
 
