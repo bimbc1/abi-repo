@@ -363,12 +363,11 @@ Resources:
         - !ImportValue
           Fn::Sub: project-hie-analytics-ingestion-failure-alerts-sns-topic-arn-${Env}
 
-  RDSAvailabilityAlarm:
+  RDSCPUUtilizationAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
       AlarmName: !Sub RDS-CPUUtilization-${Env}
-      AlarmDescription: Fires when the RDS database CPU is 80% or higher, or when
-        the database stops reporting metrics (database down).
+      AlarmDescription: Fires when the RDS database CPU is 80% or higher.
       Namespace: AWS/RDS
       MetricName: CPUUtilization
       Dimensions:
@@ -379,7 +378,7 @@ Resources:
       EvaluationPeriods: 1
       Threshold: 80
       ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: breaching
+      TreatMissingData: notBreaching
       AlarmActions:
         - !ImportValue
           Fn::Sub: project-hie-analytics-ingestion-failure-alerts-sns-topic-arn-${Env}
