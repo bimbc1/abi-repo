@@ -431,7 +431,8 @@ Resources:
       MetricName: ApproximateAgeOfOldestMessage
       Dimensions:
         - Name: QueueName
-          Value: !Sub project-hie-analytics-metadata-processing-queue-${Env}
+          Value: !ImportValue
+            Fn::Sub: project-hie-analytics-metadata-processing-queue-${Env}
       Statistic: Maximum
       Period: 300
       EvaluationPeriods: 1
