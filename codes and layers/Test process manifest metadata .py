@@ -31,7 +31,7 @@ os.environ.setdefault("DB_HOST", "db.example")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location(
-    "process_manifest_metadata", os.path.join(HERE, "process-manifest-metadata.py")
+    "process_manifest_metadata", os.path.join(HERE, "process_manifest_metadata.py")
 )
 pmm = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pmm)
@@ -72,7 +72,8 @@ class BatchTypeLabelTests(unittest.TestCase):
 
 
 class DirectionTests(unittest.TestCase):
-    """The "direction" sent in both SQS messages for each batch type."""
+    """The "direction" sent in the patient report SQS message for each batch type
+    (the Database Processor saves it into patient_details.direction)."""
     CASES = [
         # (batch type,   expected direction)
         ("RECEIVED",     "outbound"),
@@ -80,24 +81,11 @@ class DirectionTests(unittest.TestCase):
     ]
 
     def setUp(self):
-        mock.patch.object(pmm, "count_zip", return_value=0).start()
         mock.patch.object(pmm, "count_report_rows", return_value=0).start()
         mock.patch.object(pmm, "extract_received_report_rows", return_value=[]).start()
         mock.patch.object(pmm, "extract_disclosure_report_rows", return_value=[]).start()
         mock.patch.object(pmm, "put_metric").start()
         self.addCleanup(mock.patch.stopall)
-
-    def test_manifest_message_direction(self):
-        for batch_type, expected in self.CASES:
-            with self.subTest(batch_type=batch_type):
-                message = pmm.build_manifest_metadata_message(
-                    BUCKET, "BATCH01_Manifest.txt", BATCH_ID, batch_type,
-                    manifest_meta={"key": "BATCH01_Manifest.txt", "size_bytes": 10},
-                    zip_meta={"key": "BATCH01_CCDA.zip", "size_bytes": 10},
-                    manifest_expected_counts={"CCDA": 0},
-                    partner_context={"partner_id": "p1"},
-                )
-                self.assertEqual(message["direction"], expected)
 
     def test_report_message_direction(self):
         for batch_type, expected in self.CASES:
