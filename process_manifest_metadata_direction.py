@@ -1293,6 +1293,8 @@ def build_patient_report_metadata_message(bucket, trigger_key, batch_id, batch_t
         },
         "partner_id": partner_context.get("partner_id"),
         "ingestion_method": INGESTION_METHOD,
+        # Intentional: Received = "outbound", Disclosure = "inbound". This matches classify_batch_type
+        # (an "outbound" manifest is a Received batch) and patient_details.direction. Do not swap.
         "direction": "outbound" if batch_type == "RECEIVED" else "inbound",
         "partner": partner_context,
         "files": file_metadata,
