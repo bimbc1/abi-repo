@@ -1592,15 +1592,23 @@ def send_metadata_to_sqs(message):
             unit="Bytes",
             dimensions=[{"Name": "PartnerId", "Value": str(partner_id)}]
         )
-        if (message["message_type"] == "PATIENT_REPORT_METADATA_UPSERT"
-                and message.get("report_type") == "RECEIVED"):
-            # ---FILES IN PER PARTNER ID + "All" (Received reports only)---
-            put_partner_metric(
-                "HIE/PartnerMonitoring",
-                "FilesIn",
-                partner_id,
-                message["metrics"].get("files_in", 0)
-            )
+        if message["message_type"] == "PATIENT_REPORT_METADATA_UPSERT":
+            # ---FILES IN (Received reports) / FILES OUT (Disclosure reports) PER PARTNER ID + "All"---
+            report_type = message.get("report_type")
+            if report_type == "RECEIVED":
+                put_partner_metric(
+                    "HIE/PartnerMonitoring",
+                    "FilesIn",
+                    partner_id,
+                    message["metrics"].get("files_in", 0)
+                )
+            elif report_type == "DISCLOSURE":
+                put_partner_metric(
+                    "HIE/PartnerMonitoring",
+                    "FilesOut",
+                    partner_id,
+                    message["metrics"].get("files_in", 0)
+                )
     return response
     # ---CLOUDWATCH METRICS---
 def put_metric(namespace, metric_name, value, unit="Count", dimensions=None):
