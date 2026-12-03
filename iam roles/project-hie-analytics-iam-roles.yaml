@@ -48,7 +48,7 @@ Resources:
                   - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-documents-${Env}/*
                   - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-historical-documents-${Env}/*
 
-  # Old IAM role
+  
   IAMRolehieTransferfamilys3uploadrole:
     Type: AWS::IAM::Role
     Properties:
@@ -131,55 +131,6 @@ Resources:
                   - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-*-${Env}
               - Effect: Allow
                 Action: s3:PutObject
-                Resource: 
-                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-*-${Env}/*
-
-  # New IAM Role
-  IAMRolehieTransferFamilyServerS3UploadRole:
-    Type: AWS::IAM::Role
-    Properties:
-      Tags:
-        - Key: tenant:CKID
-          Value: "2598"
-        - Key: tenant:VAECID
-          Value: "AWG20251201001"
-        - Key: va_vasi_id
-          Value: "2238"
-
-      RoleName: !Sub project-hie-analytics-tf-server-s3-upload-role-${Env}
-      Path: /project/
-      PermissionsBoundary: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/vaec/project-admin
-      AssumeRolePolicyDocument:
-        Version: '2012-10-17'
-        Statement:
-          - Effect: Allow
-            Principal:
-              Service: transfer.amazonaws.com
-            Action: sts:AssumeRole
-
-      Policies:
-        - PolicyName: !Sub project-hie-analytics-tf-server-s3-upload-policy-${Env}
-          PolicyDocument:
-            Version: '2012-10-17'
-            Statement:
-              - Sid: AllowBucketAccess
-                Effect: Allow
-                Action:
-                  - s3:GetBucketLocation
-                  - s3:ListBucket
-                  - s3:ListBucketMultipartUploads
-                Resource: 
-                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-*-${Env}
-
-              - Sid: AllowObjectUploadAccess
-                Effect: Allow
-                Action:
-                  - s3:PutObject
-                  - s3:PutObjectAcl
-                  - s3:GetObject
-                  - s3:DeleteObject
-                  - s3:AbortMultipartUpload
-                  - s3:ListMultipartUploadParts
                 Resource: 
                   - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-*-${Env}/*
 
@@ -301,7 +252,6 @@ Outputs:
     Export:
       Name: !Sub project-hie-analytics-transfer-family-upload-only-role-arn-${Env}
 
-  # Old IAM Role Output
   TransferFamilyRoleArn:
     Value: !GetAtt IAMRolehieTransferfamilys3uploadrole.Arn
     Export:
@@ -312,9 +262,3 @@ Outputs:
     Value: !GetAtt IAMRolehieTransferFamilyServerUploadOnly.Arn
     Export:
       Name: !Sub project-hie-analytics-transfer-family-server-upload-only-role-arn-${Env}
-
-  # New IAM Role Output
-  TransferFamilyServerS3UploadRoleArn:
-    Value: !GetAtt IAMRolehieTransferFamilyServerS3UploadRole.Arn
-    Export:
-      Name: !Sub project-hie-analytics-transfer-family-server-s3-upload-role-arn-${Env}
