@@ -39,11 +39,13 @@ Resources:
               - Effect: Allow
                 Action: s3:ListBucket
                 Resource: 
-                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-*-${Env}
+                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-documents-${Env}
+                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-historical-documents-${Env}
               - Effect: Allow
                 Action: s3:PutObject
                 Resource: 
-                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-*-${Env}/*
+                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-documents-${Env}/*
+                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-historical-documents-${Env}/*
   
   IAMRolehieTransferfamilys3uploadrole:
     Type: AWS::IAM::Role
@@ -79,7 +81,8 @@ Resources:
                   - s3:ListBucket
                   - s3:ListBucketMultipartUploads
                 Resource: 
-                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-*-${Env}
+                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-documents-${Env}
+                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-historical-documents-${Env}
 
               - Sid: AllowObjectUploadAccess
                 Effect: Allow
@@ -91,7 +94,8 @@ Resources:
                   - s3:AbortMultipartUpload
                   - s3:ListMultipartUploadParts
                 Resource: 
-                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-*-${Env}/*
+                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-documents-${Env}/*
+                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-historical-documents-${Env}/*
 
   
   IAMRolehieLambdaFullAccess:
