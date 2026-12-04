@@ -11,7 +11,6 @@ Parameters:
     - prod
 
 Resources:
-# old IAM role
   IAMRolehieTransferFamilyUploadOnly:
     Type: AWS::IAM::Role
     Properties:
@@ -47,7 +46,6 @@ Resources:
                 Resource: 
                   - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-documents-${Env}/*
                   - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-historical-documents-${Env}/*
-
   
   IAMRolehieTransferfamilys3uploadrole:
     Type: AWS::IAM::Role
@@ -98,42 +96,6 @@ Resources:
                 Resource: 
                   - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-documents-${Env}/*
                   - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-oraclehealth-historical-documents-${Env}/*
-
-  # New IAM Role
-  IAMRolehieTransferFamilyServerUploadOnly:
-    Type: AWS::IAM::Role
-    Properties:
-      Tags:
-        - Key: tenant:CKID
-          Value: "2598"
-        - Key: tenant:VAECID
-          Value: "AWG20251201001"
-        - Key: va_vasi_id
-          Value: "2238"
-      RoleName: !Sub project-hie-analytics-tf-server-upload-only-role-${Env}
-      Path: /project/
-      PermissionsBoundary: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/vaec/project-admin
-      AssumeRolePolicyDocument:
-        Version: '2012-10-17'
-        Statement:
-          - Effect: Allow
-            Principal:
-              Service: transfer.amazonaws.com
-            Action: sts:AssumeRole
-      Policies:
-        - PolicyName: !Sub project-hie-analytics-tf-server-upload-s3-policy-${Env}
-          PolicyDocument:
-            Version: '2012-10-17'
-            Statement:
-              - Effect: Allow
-                Action: s3:ListBucket
-                Resource: 
-                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-*-${Env}
-              - Effect: Allow
-                Action: s3:PutObject
-                Resource: 
-                  - !Sub arn:${AWS::Partition}:s3:::project-hie-analytics-*-${Env}/*
-
 
   
   IAMRolehieLambdaFullAccess:
@@ -246,7 +208,6 @@ Outputs:
     Export:
       Name: !Sub project-hie-analytics-ec2-ssm-role-arn-${Env}
 
-  # Old IAM Role Output
   TransferFamilyUploadOnlyRoleArn:
     Value: !GetAtt IAMRolehieTransferFamilyUploadOnly.Arn
     Export:
@@ -256,9 +217,3 @@ Outputs:
     Value: !GetAtt IAMRolehieTransferfamilys3uploadrole.Arn
     Export:
       Name: !Sub project-hie-analytics-transfer-family-s3-upload-role-arn-${Env}
-
-  # New IAM Role Output
-  TransferFamilyServerUploadOnlyRoleArn:
-    Value: !GetAtt IAMRolehieTransferFamilyServerUploadOnly.Arn
-    Export:
-      Name: !Sub project-hie-analytics-transfer-family-server-upload-only-role-arn-${Env}
